@@ -1,12 +1,16 @@
 import type { MetadataRoute } from 'next'
+import { FILTER_PARAMS } from '@/lib/coupons'
 import { SITE_URL } from '@/lib/site'
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    // Filtered views are allowed to be crawled (so their links are followed)
-    // and opt out of the index with their own noindex meta instead; blocking
-    // them here would hide that meta from crawlers.
-    rules: { userAgent: '*', allow: '/' },
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      // Filtered views: endless combinations of the same coupons, all with "/"
+      // as their canonical. /?page=N stays open, it leads to every coupon.
+      disallow: FILTER_PARAMS.flatMap((param) => [`/*?${param}=`, `/*&${param}=`]),
+    },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   }

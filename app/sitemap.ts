@@ -4,15 +4,15 @@ import {
   PAGE_SIZE,
   couponHref,
   couponPath,
-  getCoupons,
   landingTags,
   latestUpdate,
   tagHref,
 } from '@/lib/coupons'
+import { getCoupons } from '@/lib/coupon-data'
 import { absoluteUrl } from '@/lib/site'
 
-// Coupons change once per coupon_fetch cycle; an hourly rebuild is plenty.
-export const revalidate = 3600
+// coupon_fetch expires this along with the data; the daily rebuild is a fallback.
+export const revalidate = 86400
 
 function pageCount(count: number) {
   return Math.max(1, Math.ceil(count / PAGE_SIZE))
@@ -20,7 +20,7 @@ function pageCount(count: number) {
 
 /**
  * Only indexable pages go in: the unfiltered listing pages and every tag
- * landing page. Searched, filtered and favourites views are noindex and are
+ * landing page. Searched, filtered and favourites views are blocked in robots.ts and are
  * left out on purpose.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

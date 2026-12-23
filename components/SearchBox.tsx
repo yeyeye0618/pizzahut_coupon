@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useTransition, type ChangeEvent, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
 import { CouponQuery, couponHref, withQuery } from '@/lib/coupons'
 import { getFavorites, useFavorites } from '@/lib/favorites'
+import { useListNavigation } from '@/lib/list-view'
 
 const DEBOUNCE_MS = 300
 
@@ -15,14 +15,14 @@ const DEBOUNCE_MS = 300
 const SUGGESTED_TERMS = ['腿排', 'QQ球', '可樂', '芝心', '濃湯', '蝦', '筆管麵']
 
 /**
- * The form is a plain GET form, so searching still works without JS. With JS the
- * keystrokes are debounced into a router.push instead of a full submit.
+ * Keystrokes are debounced into a new view of the list. The form still has a
+ * real GET action, so a submit before the page is interactive also lands there.
  *
  * The input is uncontrolled: the URL is the source of truth, and React state
  * for the half-typed value would only duplicate what the DOM already holds.
  */
 export function SearchBox({ query }: { query: CouponQuery }) {
-  const router = useRouter()
+  const list = useListNavigation()
   const [isPending, startTransition] = useTransition()
   const inputRef = useRef<HTMLInputElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -49,8 +49,8 @@ export function SearchBox({ query }: { query: CouponQuery }) {
 
   const searchNow = (value: string) => {
     cancelPending()
-    startTransition(() => {
-      router.push(couponHref(withQuery(query, { q: value.trim() })))
+    startTransition(async () => {
+      await list?.navigate(couponHref(withQuery(query, { q: value.trim() })))
     })
   }
 
@@ -80,14 +80,14 @@ export function SearchBox({ query }: { query: CouponQuery }) {
   }
 
   // Opening the view snapshots the saved codes into the URL, which is what the
-  // server filters on. Search, tags and sort keep applying inside it.
+  // list filters on. Search, tags and sort keep applying inside it.
   const toggleFavView = () => {
     cancelPending()
     const fav = favView ? null : [...getFavorites()]
     // Focus left inside the form would open the suggestions over the results.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    startTransition(() => {
-      router.push(couponHref(withQuery(query, { fav })))
+    startTransition(async () => {
+      await list?.navigate(couponHref(withQuery(query, { fav })))
     })
   }
 

@@ -4,7 +4,7 @@ import { TagListing, resolveTag, tagMetadata, tagPageParams } from './listing'
 
 // Prebuilt at deploy and refreshed with the `coupons` cache tag. A tag that
 // shows up later renders on its first request.
-export const revalidate = 3600
+export const revalidate = 86400
 export const dynamicParams = true
 
 type PageProps = { params: Promise<{ tag: string }> }

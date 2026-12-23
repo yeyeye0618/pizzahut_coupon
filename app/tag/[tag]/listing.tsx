@@ -12,7 +12,6 @@ import {
   couponsWithTag,
   currentMonthLabel,
   formatUpdateDate,
-  getCoupons,
   landingTags,
   latestUpdate,
   lowestPrice,
@@ -21,6 +20,7 @@ import {
   tagHref,
   TAG_SLUGS,
 } from '@/lib/coupons'
+import { getCoupons } from '@/lib/coupon-data'
 import { normalizeFacets } from '@/lib/facets'
 
 /*

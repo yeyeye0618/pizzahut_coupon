@@ -3,7 +3,7 @@
 import { toggleFavorite, useFavorites } from '@/lib/favorites'
 
 /**
- * Star toggle on a coupon card. The only client JS a card carries.
+ * Star toggle on a coupon card.
  *
  * Unstarring inside the favourites view leaves the card in place (hollow star)
  * so a slip of the finger can be undone; it drops out the next time the view

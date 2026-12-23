@@ -14,19 +14,19 @@ import {
   discountOf,
   findCoupon,
   formatUpdateDate,
-  getCoupons,
   landingTags,
   latestUpdate,
   relatedCoupons,
   tagHref,
 } from '@/lib/coupons'
+import { getCoupons } from '@/lib/coupon-data'
 import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
 
 // Every live coupon is prerendered at deploy and refreshed with the data
 // cache. A coupon coupon_fetch adds later renders on its first request; one it
 // removes (no longer on Pizza Hut's site) 404s on the next regeneration and
 // drops out of the sitemap.
-export const revalidate = 3600
+export const revalidate = 86400
 export const dynamicParams = true
 
 type Params = { code: string }
