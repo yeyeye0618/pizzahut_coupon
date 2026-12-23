@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { getCoupons } from '@/lib/coupons'
+import { getCoupons } from '@/lib/coupon-data'
 import { SITE_NAME } from '@/lib/site'
 
 // Link-preview image for LINE / Facebook / Threads / Discord. Generated at
@@ -7,7 +7,7 @@ import { SITE_NAME } from '@/lib/site'
 export const alt = `${SITE_NAME}｜Pizza Hut 優惠代碼查詢`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const revalidate = 3600
+export const revalidate = 86400
 
 const SUBTITLE = '依口味、尺寸、配餐篩選，一鍵跳轉訂餐'
 const DOMAIN = 'pizzahutcoupon.vercel.app'

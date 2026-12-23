@@ -2,7 +2,7 @@ import { FavoriteButton } from './FavoriteButton'
 import { HighlightedText } from './HighlightedText'
 import { formatOrderLink } from '@/lib/coupon-utils'
 import { couponFacets } from '@/lib/facets'
-import { Coupon } from '@/lib/supabase'
+import type { Coupon } from '@/lib/supabase'
 import Link from 'next/link'
 import { PAGE_SIZE, couponPath, discountOf } from '@/lib/coupons'
 
@@ -96,7 +96,7 @@ function ClampedDescription({ coupon, text, keyword }: { coupon: Coupon; text: s
 }
 
 /**
- * Server component. When coupon_fetch has parsed the coupon (name, items,
+ * When coupon_fetch has parsed the coupon (name, items,
  * 最高價值) it is laid out as a title, an item list and a price row, with the
  * original text one click away. Coupons it has not reached yet keep the old
  * clamped-description layout, so the card never shows less than before.

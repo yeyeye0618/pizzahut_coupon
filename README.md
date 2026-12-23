@@ -31,6 +31,7 @@ npm run dev
 
 ## How data stays fresh
 
-- All pages read coupons through one cached query tagged `coupons`, revalidated hourly.
-- `/tag/*`, `/guide`, the sitemap and the share image are prerendered and refreshed on the same schedule.
-- After each scrape, coupon_fetch calls `POST /api/revalidate` with `Authorization: Bearer $REVALIDATE_SECRET`, which expires the `coupons` cache so the site and its 「資料更新」 date update right away. Without the secret set, the endpoint answers 503 and the hourly refresh still applies.
+- All pages read coupons through one cached query tagged `coupons`, refreshed at most daily.
+- Every page is prerendered and refreshed on the same schedule. Nothing renders per request except `POST /api/revalidate`.
+- The home page's filters, search, sort and favourites run in the browser from `/coupons.json`, a static copy of the data. `/?page=N` is prerendered too (see the rewrite in `next.config.ts`).
+- After each scrape, coupon_fetch calls `POST /api/revalidate` with `Authorization: Bearer $REVALIDATE_SECRET`, which expires the `coupons` cache so the site and its 「資料更新」 date update right away. Without the secret set, the endpoint answers 503 and the daily refresh still applies.

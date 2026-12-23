@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteNav } from '@/components/SiteNav'
-import { getCoupons, landingTags, latestUpdate } from '@/lib/coupons'
+import { getCoupons } from '@/lib/coupon-data'
+import { landingTags, latestUpdate } from '@/lib/coupons'
 import { SITE_NAME } from '@/lib/site'
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const TITLE = '必勝客優惠代碼怎麼用？使用說明與常見問題'
 const DESCRIPTION =

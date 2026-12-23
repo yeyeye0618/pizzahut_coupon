@@ -1,10 +1,10 @@
 import { timingSafeEqual } from 'node:crypto'
 import { revalidateTag } from 'next/cache'
-import { COUPONS_CACHE_TAG } from '@/lib/coupons'
+import { COUPONS_CACHE_TAG } from '@/lib/coupon-data'
 
 /**
  * Called by coupon_fetch at the end of each cycle so the site picks up new
- * data right away instead of within the hourly revalidate window.
+ * data right away instead of at the next daily refresh.
  *
  *   POST /api/revalidate
  *   Authorization: Bearer <REVALIDATE_SECRET>

@@ -8,17 +8,20 @@ type CouponFiltersProps = {
   query: CouponQuery
   facets: Record<FacetGroup, FacetCount[]>
   total: number
-  showing: number
-  matched: number
+  /** Waiting for the coupon data this view needs. */
+  loading: boolean
+  /** Null when there is no list to count: still loading, or loading failed. */
+  showing: number | null
+  matched: number | null
   /** Newest updated_at in the data, shown so visitors can judge freshness. */
   updated: Date | null
 }
 
 /**
- * Server component. Filter state lives in the URL rather than in React state;
- * the controls themselves are anchors and GET forms, so they work without JS.
+ * Filter state lives in the URL rather than in React state, so any view can be
+ * shared or reopened.
  */
-export function CouponFilters({ query, facets, total, showing, matched, updated }: CouponFiltersProps) {
+export function CouponFilters({ query, facets, total, loading, showing, matched, updated }: CouponFiltersProps) {
   const hasFilter = Boolean(query.q) || query.tags.length > 0
 
   return (
@@ -41,7 +44,7 @@ export function CouponFilters({ query, facets, total, showing, matched, updated 
           總數 <span>{total}</span>
         </div>
         <div className="pill">
-          顯示中 <span>{showing}</span>
+          顯示中 <span>{showing ?? '–'}</span>
         </div>
       </div>
 
@@ -50,11 +53,15 @@ export function CouponFilters({ query, facets, total, showing, matched, updated 
       </div>
 
       <p className="status" aria-live="polite">
-        {query.fav !== null
-          ? `最愛：${matched} 筆${hasFilter ? '符合條件' : ''}`
-          : hasFilter
-            ? `找到 ${matched} 筆符合條件的結果`
-            : `已收錄 ${total} 筆最新優惠`}
+        {loading
+          ? '優惠券載入中…'
+          : matched === null
+            ? '優惠券載入失敗'
+            : query.fav !== null
+              ? `最愛：${matched} 筆${hasFilter ? '符合條件' : ''}`
+              : hasFilter
+                ? `找到 ${matched} 筆符合條件的結果`
+                : `已收錄 ${total} 筆最新優惠`}
         {updated && (
           <>
             <span aria-hidden="true"> · </span>

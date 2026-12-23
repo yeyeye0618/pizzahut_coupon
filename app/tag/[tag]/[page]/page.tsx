@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { TagListing, resolveTag, tagMetadata, tagPageParams } from '../listing'
 
-export const revalidate = 3600
+export const revalidate = 86400
 export const dynamicParams = true
 
 type PageProps = { params: Promise<{ tag: string; page: string }> }

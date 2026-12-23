@@ -1,11 +1,11 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 import { CouponQuery, SortMode, couponHref, withQuery } from '@/lib/coupons'
+import { useListNavigation } from '@/lib/list-view'
 
 export function SortSelect({ query }: { query: CouponQuery }) {
-  const router = useRouter()
+  const list = useListNavigation()
   const [, startTransition] = useTransition()
 
   return (
@@ -19,8 +19,8 @@ export function SortSelect({ query }: { query: CouponQuery }) {
         value={query.sort}
         onChange={(event) => {
           const sort = event.target.value as SortMode
-          startTransition(() => {
-            router.push(couponHref(withQuery(query, { sort })))
+          startTransition(async () => {
+            await list?.navigate(couponHref(withQuery(query, { sort })))
           })
         }}
       >

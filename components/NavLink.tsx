@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { loadCoupons, useListNavigation } from '@/lib/list-view'
 import { useState, useTransition, type MouseEvent, type ReactNode } from 'react'
 
 type NavLinkProps = {
@@ -18,21 +19,17 @@ type NavLinkProps = {
 /**
  * A link that navigates in a transition and reports that it is doing so.
  *
- * "/" is a dynamic route, so every filter click is a server render; from
- * Taiwan that round trip measures about 1.5s. Two things take the edge off:
- *
- * - prefetch is switched to `true` (a full prefetch, not the near-empty
- *   partial one a dynamic route gets by default) the moment the pointer
- *   arrives, so a click usually reads from the router cache. It is deliberately
- *   not prefetched on sight: that would fire a server render for every link on
- *   screen on every page view.
- * - while a navigation is in flight the link says so, so the UI can show
- *   something instead of looking stuck.
+ * Inside the home page's list it switches the view in the browser. Elsewhere
+ * (tag page numbers) it is a normal navigation, fully prefetched the moment
+ * the pointer arrives rather than on sight, which would fetch every link on
+ * screen. While either is in flight the link says so, so the UI never looks
+ * stuck.
  *
  * It renders an ordinary <a href>, so crawlers and middle-click are unaffected.
  */
 export function NavLink({ href, children, className, onNavigate, ...rest }: NavLinkProps) {
   const router = useRouter()
+  const list = useListNavigation()
   const [isPending, startTransition] = useTransition()
   const [eager, setEager] = useState(false)
 
@@ -42,19 +39,20 @@ export function NavLink({ href, children, className, onNavigate, ...rest }: NavL
       return
     }
     event.preventDefault()
-    startTransition(() => {
+    startTransition(async () => {
       onNavigate?.()
-      router.push(href)
+      if (list) await list.navigate(href)
+      else router.push(href)
     })
   }
 
-  const warm = () => setEager(true)
+  const warm = () => (list ? void loadCoupons() : setEager(true))
 
   return (
     <>
       <Link
         href={href}
-        prefetch={eager}
+        prefetch={list ? false : eager}
         className={className}
         onClick={handleClick}
         onMouseEnter={warm}

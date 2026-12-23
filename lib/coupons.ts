@@ -1,15 +1,12 @@
-import { unstable_cache } from 'next/cache'
-import { Coupon, getSupabase } from './supabase'
+import type { Coupon } from './supabase'
 import { normalizeTags } from './coupon-utils'
 import { TAG_SLUGS, TAGS_BY_SLUG } from './tag-slugs'
 import { facetCounts, matchesFacets, normalizeFacets } from './facets'
 
+export { FILTER_PARAMS } from './filter-params'
 export { TAG_SLUGS }
 
 export const PAGE_SIZE = 48
-
-/** Cache tag so a coupon_fetch run can invalidate everything with revalidateTag(). */
-export const COUPONS_CACHE_TAG = 'coupons'
 
 export type SortMode = 'price-asc' | 'price-desc' | 'discount'
 
@@ -23,7 +20,7 @@ export type CouponQuery = {
   /**
    * Favourites view: the coupon codes to restrict to, or null when the view
    * is not active. The list travels in the URL (the favourites themselves live
-   * in localStorage), so the server can render it like any other filter.
+   * in localStorage), so it can be shared like any other filter.
    */
   fav: string[] | null
 }
@@ -39,23 +36,6 @@ export const DEFAULT_QUERY: CouponQuery = {
 /** Upper bound on codes read from ?fav=, so a crafted URL cannot get huge. */
 const MAX_FAV_CODES = 500
 const COUPON_CODE = /^[A-Za-z0-9_-]{1,32}$/
-
-/**
- * Every coupon, cached across requests. The data behind this changes once per
- * coupon_fetch cycle (~14 days), so rendering stays cheap even though the page
- * itself is rendered per request once a filter is applied.
- */
-export const getCoupons = unstable_cache(
-  async (): Promise<Coupon[]> => {
-    const { data, error } = await getSupabase().from('coupons').select('*')
-    if (error) {
-      throw new Error(`Failed to load coupons from Supabase: ${error.message}`)
-    }
-    return data ?? []
-  },
-  ['coupons'],
-  { revalidate: 3600, tags: [COUPONS_CACHE_TAG] }
-)
 
 type RawSearchParams = Record<string, string | string[] | undefined>
 
@@ -80,6 +60,20 @@ export function parseCouponQuery(params: RawSearchParams): CouponQuery {
     page: Number.isFinite(page) && page > 0 ? page : 1,
     fav: parseFav(params.fav),
   }
+}
+
+/** The same, from a query string such as location.search. */
+export function parseCouponSearch(search: string): CouponQuery {
+  const params = new URLSearchParams(search)
+  // A parameter given once is a plain string: only then is ?tags=a,b a list.
+  return parseCouponQuery(
+    Object.fromEntries(
+      [...new Set(params.keys())].map((key) => {
+        const values = params.getAll(key)
+        return [key, values.length > 1 ? values : values[0]]
+      })
+    )
+  )
 }
 
 function parseFav(value: string | string[] | undefined): string[] | null {
@@ -121,7 +115,7 @@ export function toggleTag(query: CouponQuery, tag: string): CouponQuery {
 
 /**
  * True when the view is a user-driven slice rather than a canonical listing.
- * These get noindex so 2^n filter combinations never enter the index.
+ * Only canonical listings are prerendered; slices are worked out in the browser.
  */
 export function isFilteredView(query: CouponQuery): boolean {
   return (

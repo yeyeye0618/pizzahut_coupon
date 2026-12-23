@@ -1,10 +1,10 @@
 import { CouponQuery } from '@/lib/coupons'
-import { Coupon } from '@/lib/supabase'
+import type { Coupon } from '@/lib/supabase'
 import { CouponCard } from './CouponCard'
 
 /**
- * Server component: every card in the current page is real markup in the HTML
- * response, which is what crawlers (and users without JS) actually read.
+ * Every card of a prerendered page is real markup in the HTML response, which
+ * is what crawlers (and users without JS) actually read.
  */
 export function CouponGrid({ query, coupons }: { query: CouponQuery; coupons: Coupon[] }) {
   const keyword = query.q

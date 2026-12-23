@@ -21,7 +21,7 @@ const GROUPS: { group: FacetGroup; label: string }[] = [
  *
  * The selection is painted optimistically: the chip you clicked turns on
  * immediately and reverts on its own if the navigation fails, instead of
- * waiting out the server round trip looking like nothing happened.
+ * waiting for the coupon data looking like nothing happened.
  *
  * rel="nofollow" is deliberate: ?tags= combinations are a user-facing slice,
  * not a canonical listing. The indexable tag pages live at /tag/[tag].

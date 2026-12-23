@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { RETIRED_TAGS } from "./lib/tag-slugs";
+import { FILTER_PARAMS } from "./lib/filter-params";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -18,16 +19,22 @@ const nextConfig: NextConfig = {
       ]
     })
   },
-  experimental: {
-    // "/" is a dynamic route, and Next 15+ defaults dynamic entries in the
-    // client router cache to 0s, which throws away every prefetch the moment
-    // it lands. The coupon data changes about once a fortnight, so holding a
-    // navigation for a minute costs nothing and makes going back to a filter
-    // you already viewed instant.
-    staleTimes: {
-      dynamic: 60,
-      static: 180,
-    },
+  // Pages 2..N of the listing are prerendered at /listing/N but keep their
+  // public address, /?page=N. With a filter in the URL the page number belongs
+  // to the filtered list, which the browser works out on "/" itself.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "query", key: "page", value: "(?<page>[2-9]|[1-9]\\d{1,2})" }],
+          missing: FILTER_PARAMS.map((key) => ({ type: "query" as const, key })),
+          destination: "/listing/:page",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 
