@@ -12,8 +12,7 @@ type NavLinkProps = {
   /** Runs inside the navigation transition, for optimistic UI. */
   onNavigate?: () => void
   rel?: string
-  'aria-pressed'?: boolean
-  'aria-current'?: 'page'
+  'aria-current'?: boolean
 }
 
 /**

@@ -1,8 +1,9 @@
-import { CouponQuery, formatUpdateDate } from '@/lib/coupons'
+import type { CouponQuery } from '@/lib/coupon-query'
 import type { FacetCount, FacetGroup } from '@/lib/facets'
 import { SearchBox } from './SearchBox'
 import { TagFilters } from './TagFilters'
 import { SiteNav } from './SiteNav'
+import { UpdatedAt } from './UpdatedAt'
 
 type CouponFiltersProps = {
   query: CouponQuery
@@ -17,12 +18,23 @@ type CouponFiltersProps = {
   updated: Date | null
 }
 
+function matchedStatus(query: CouponQuery, matched: number, total: number): string {
+  const hasFilter = Boolean(query.q) || query.tags.length > 0
+  if (query.fav !== null) return `最愛：${matched} 筆${hasFilter ? '符合條件' : ''}`
+  if (hasFilter) return `找到 ${matched} 筆符合條件的結果`
+  return `已收錄 ${total} 筆最新優惠`
+}
+
 /**
  * Filter state lives in the URL rather than in React state, so any view can be
  * shared or reopened.
  */
 export function CouponFilters({ query, facets, total, loading, showing, matched, updated }: CouponFiltersProps) {
-  const hasFilter = Boolean(query.q) || query.tags.length > 0
+  const status = loading
+    ? '優惠券載入中…'
+    : matched === null
+      ? '優惠券載入失敗'
+      : matchedStatus(query, matched, total)
 
   return (
     <section className="hero">
@@ -53,19 +65,11 @@ export function CouponFilters({ query, facets, total, loading, showing, matched,
       </div>
 
       <p className="status" aria-live="polite">
-        {loading
-          ? '優惠券載入中…'
-          : matched === null
-            ? '優惠券載入失敗'
-            : query.fav !== null
-              ? `最愛：${matched} 筆${hasFilter ? '符合條件' : ''}`
-              : hasFilter
-                ? `找到 ${matched} 筆符合條件的結果`
-                : `已收錄 ${total} 筆最新優惠`}
+        {status}
         {updated && (
           <>
             <span aria-hidden="true"> · </span>
-            資料更新 <time dateTime={updated.toISOString()}>{formatUpdateDate(updated)}</time>
+            資料更新 <UpdatedAt date={updated} />
           </>
         )}
       </p>

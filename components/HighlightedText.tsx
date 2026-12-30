@@ -5,10 +5,7 @@ interface HighlightedTextProps {
   keyword: string
 }
 
-/**
- * Server component: the keyword comes from the URL, so highlighting happens
- * during render and ships as plain markup with no client JS.
- */
+/** The text with every match of the keyword marked, ignoring case. */
 export function HighlightedText({ text, keyword }: HighlightedTextProps) {
   const trimmed = keyword.trim()
   if (!trimmed) {

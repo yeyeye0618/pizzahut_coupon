@@ -1,8 +1,10 @@
 import Link from 'next/link'
-import { formatUpdateDate, tagHref } from '@/lib/coupons'
+import { tagHref } from '@/lib/coupons'
+import type { FacetCount } from '@/lib/facets'
+import { UpdatedAt } from './UpdatedAt'
 
 type SiteFooterProps = {
-  tags: { tag: string; count: number }[]
+  tags: FacetCount[]
   updated: Date | null
   /** The tag page being shown, so it is not linked to itself. */
   currentTag?: string
@@ -38,7 +40,7 @@ export function SiteFooter({ tags, updated, currentTag }: SiteFooterProps) {
       <p className="footer-note">
         {updated && (
           <>
-            資料更新：<time dateTime={updated.toISOString()}>{formatUpdateDate(updated)}</time>
+            資料更新：<UpdatedAt date={updated} />
             <span aria-hidden="true"> · </span>
           </>
         )}

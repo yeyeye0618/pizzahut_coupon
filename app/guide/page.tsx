@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Breadcrumb } from '@/components/Breadcrumb'
+import { JsonLd } from '@/components/JsonLd'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteNav } from '@/components/SiteNav'
 import { getCoupons } from '@/lib/coupon-data'
-import { landingTags, latestUpdate } from '@/lib/coupons'
+import { landingTags } from '@/lib/coupons'
+import { latestUpdate } from '@/lib/dates'
 import { SITE_NAME } from '@/lib/site'
 
 export const revalidate = 86400
@@ -93,18 +96,11 @@ export default async function GuidePage() {
 
   return (
     <main className="container">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
-      />
+      <JsonLd data={faqJsonLd} />
 
       <section className="hero">
         <div className="hero-top">
-          <nav className="breadcrumb" aria-label="麵包屑">
-            <Link href="/">{SITE_NAME}</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">使用說明</span>
-          </nav>
+          <Breadcrumb current="使用說明" />
           <SiteNav />
         </div>
         <h1>{TITLE}</h1>

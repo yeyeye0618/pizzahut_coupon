@@ -1,12 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 
 /*
  * A step-by-step tour of the home page: each step dims the page, lights up one
  * control (found by its data-tour attribute) and explains it in a popover.
  * It opens by itself on a visitor's first visit and from the 導覽 button.
+ *
+ * The layer is a modal <dialog>: the browser keeps focus inside it, closes it
+ * on Escape and gives focus back to whatever had it before.
  */
 
 type Step = { target: string; title: string; body: string }
@@ -99,15 +101,14 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
   const [index, setIndex] = useState(0)
   const [rect, setRect] = useState<Rect | null>(null)
   const [popSize, setPopSize] = useState({ width: 0, height: 0 })
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
-  const returnFocus = useRef<HTMLElement | null>(null)
 
   const start = useCallback(() => {
     // Skip steps whose control isn't on the page, e.g. no cards to point at.
     const present = STEPS.filter((step) => targetOf(step))
     if (!present.length) return
-    returnFocus.current = document.activeElement as HTMLElement | null
     markSeen()
     setIndex(0)
     setRect(null)
@@ -120,11 +121,16 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
     setIndex(next)
   }, [])
 
-  const close = useCallback(() => {
+  // However it is closed, the dialog's close event ends the tour.
+  const close = () => dialogRef.current?.close()
+  const handleClose = () => {
     setSteps(null)
     setRect(null)
-    returnFocus.current?.focus?.()
-  }, [])
+  }
+
+  useLayoutEffect(() => {
+    if (steps && !dialogRef.current?.open) dialogRef.current?.showModal()
+  }, [steps])
 
   useEffect(() => {
     window.addEventListener(OPEN_EVENT, start)
@@ -231,19 +237,18 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
   useEffect(() => {
     if (!steps) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
-      else if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
+      if (event.key === 'ArrowRight' && index < steps.length - 1) goTo(index + 1)
       else if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [steps, index, close, goTo])
+  }, [steps, index, goTo])
 
   if (!steps || !step) return null
 
   const last = index === steps.length - 1
-  const vw = typeof window === 'undefined' ? 0 : window.innerWidth
-  const vh = typeof window === 'undefined' ? 0 : window.innerHeight
+  const vw = window.innerWidth
+  const vh = window.innerHeight
 
   // Below the control if it fits, else above, else pinned to the bottom.
   let popStyle: React.CSSProperties = { visibility: 'hidden' }
@@ -257,8 +262,14 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
     popStyle = { top, left }
   }
 
-  return createPortal(
-    <div className="tour-layer">
+  return (
+    <dialog
+      ref={dialogRef}
+      className="tour-layer"
+      aria-labelledby="tour-title"
+      aria-describedby="tour-body"
+      onClose={handleClose}
+    >
       {/* No fade on the spotlight: its shadow is the dimming, so fading it
           would flash the page. It jumps straight to the next control. */}
       {rect ? (
@@ -278,10 +289,6 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
         key={index}
         ref={popRef}
         className="tour-pop"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tour-title"
-        aria-describedby="tour-body"
         style={popStyle}
       >
         <button type="button" className="tour-close" aria-label="關閉導覽" onClick={close}>
@@ -319,7 +326,6 @@ export function Tour({ autoStart }: { autoStart: boolean }) {
           </div>
         </div>
       </div>
-    </div>,
-    document.body
+    </dialog>
   )
 }

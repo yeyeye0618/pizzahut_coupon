@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { FILTER_PARAMS } from '@/lib/coupons'
+import { FILTER_PARAMS } from '@/lib/filter-params'
 import { SITE_URL } from '@/lib/site'
 
 export default function robots(): MetadataRoute.Robots {

@@ -1,22 +1,12 @@
 import type { MetadataRoute } from 'next'
-import {
-  DEFAULT_QUERY,
-  PAGE_SIZE,
-  couponHref,
-  couponPath,
-  landingTags,
-  latestUpdate,
-  tagHref,
-} from '@/lib/coupons'
 import { getCoupons } from '@/lib/coupon-data'
+import { DEFAULT_QUERY, couponHref } from '@/lib/coupon-query'
+import { couponPath, landingTags, pageCountOf, tagHref } from '@/lib/coupons'
+import { latestUpdate } from '@/lib/dates'
 import { absoluteUrl } from '@/lib/site'
 
 // coupon_fetch expires this along with the data; the daily rebuild is a fallback.
 export const revalidate = 86400
-
-function pageCount(count: number) {
-  return Math.max(1, Math.ceil(count / PAGE_SIZE))
-}
 
 /**
  * Only indexable pages go in: the unfiltered listing pages and every tag
@@ -27,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const coupons = await getCoupons()
   const lastModified = latestUpdate(coupons) ?? undefined
 
-  const listing = Array.from({ length: pageCount(coupons.length) }, (_, i) => ({
+  const listing = Array.from({ length: pageCountOf(coupons.length) }, (_, i) => ({
     url: absoluteUrl(couponHref({ ...DEFAULT_QUERY, page: i + 1 })),
     lastModified,
     changeFrequency: 'weekly' as const,
@@ -35,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   const tags = landingTags(coupons).flatMap(({ tag, count }) =>
-    Array.from({ length: pageCount(count) }, (_, i) => ({
+    Array.from({ length: pageCountOf(count) }, (_, i) => ({
       url: absoluteUrl(tagHref(tag, i + 1)),
       lastModified,
       changeFrequency: 'weekly' as const,
