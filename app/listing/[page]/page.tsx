@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ListingPage, listingMetadata } from '@/components/ListingPage'
 import { getCoupons } from '@/lib/coupon-data'
-import { PAGE_SIZE } from '@/lib/coupons'
+import { numberedPages } from '@/lib/coupons'
 
 /*
  * Pages 2..N of the listing. Their public address is /?page=N (a rewrite in
@@ -18,8 +18,7 @@ function pageNumber(segment: string): number | null {
 }
 
 export async function generateStaticParams() {
-  const pageCount = Math.ceil((await getCoupons()).length / PAGE_SIZE)
-  return Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) => ({ page: String(i + 2) }))
+  return numberedPages((await getCoupons()).length).map((page) => ({ page }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

@@ -1,4 +1,5 @@
 import type { Coupon } from './supabase'
+import { couponItems } from './coupon-utils'
 
 /*
  * The list page's filters, read from each coupon's parsed `items` lines.
@@ -14,17 +15,20 @@ import type { Coupon } from './supabase'
 
 export type FacetGroup = 'size' | 'content'
 
+/** Filter names in display order, each with what to look for in an item line. */
+type FacetPatterns = readonly (readonly [string, RegExp])[]
+
 const PIZZA_LINE = /比[薩蕯]|披薩|pizza/i
 /** Flatzz is a thin flatbread, not one of the three crust sizes. */
 const NOT_A_SIZE = /Flatzz|薄披薩/i
 
-export const SIZE_FACETS: readonly (readonly [string, RegExp])[] = [
+const SIZE_FACETS: FacetPatterns = [
   ['6吋', /6吋|六吋|個人(鬆厚)?比[薩蕯]|個人鬆厚/],
   ['9吋', /9吋|九吋|小(鬆厚)?比[薩蕯]|鬆厚小/],
   ['13吋', /13吋|十三吋|大(鬆厚)?比[薩蕯]|鬆厚大/],
 ]
 
-export const CONTENT_FACETS: readonly (readonly [string, RegExp])[] = [
+const CONTENT_FACETS: FacetPatterns = [
   ['炸雞烤雞', /腿排|雞腿|雞柳|雞球|雞翅|烤雞|BBQ|雞塊/],
   ['雞軟骨', /雞軟骨/],
   ['薯金幣', /薯金幣|薯條|薯球/],
@@ -51,22 +55,14 @@ export function normalizeFacets(tags: string[]): string[] {
   return [...new Set(out)]
 }
 
-export function facetGroup(name: string): FacetGroup | undefined {
-  return GROUP_OF.get(name)
-}
-
-function itemLines(coupon: Coupon): string[] {
-  return coupon.items?.filter(Boolean) ?? []
-}
-
-function namesIn(text: string, facets: readonly (readonly [string, RegExp])[]): string[] {
+function namesIn(text: string, facets: FacetPatterns): string[] {
   return facets.filter(([, pattern]) => pattern.test(text)).map(([name]) => name)
 }
 
 /** Pizza sizes anywhere in the coupon. */
-export function couponSizes(coupon: Coupon): Set<string> {
+function couponSizes(coupon: Coupon): Set<string> {
   const sizes = new Set<string>()
-  for (const line of itemLines(coupon)) {
+  for (const line of couponItems(coupon)) {
     if (!PIZZA_LINE.test(line) && !/吋/.test(line)) continue
     for (const alternative of line.split('或')) {
       if (NOT_A_SIZE.test(alternative)) continue
@@ -86,7 +82,7 @@ type Slot = { fixed: boolean; alternatives: Set<string>[] }
  */
 function contentSlots(coupon: Coupon): Slot[] {
   const slots: Slot[] = []
-  for (const line of itemLines(coupon)) {
+  for (const line of couponItems(coupon)) {
     if (PIZZA_LINE.test(line)) continue
     const alternatives = line.split('或').map((part) => new Set(namesIn(part, CONTENT_FACETS)))
     if (alternatives.length === 1) {
@@ -100,7 +96,7 @@ function contentSlots(coupon: Coupon): Slot[] {
 }
 
 /** Every content the coupon can include, in at least one way of ordering it. */
-export function couponContents(coupon: Coupon): Set<string> {
+function couponContents(coupon: Coupon): Set<string> {
   const contents = new Set<string>()
   for (const slot of contentSlots(coupon)) {
     for (const alternative of slot.alternatives) alternative.forEach((name) => contents.add(name))
@@ -156,7 +152,7 @@ export type FacetCount = { tag: string; count: number }
 
 /** Each filter with how many coupons have it, in display order; empty ones dropped. */
 export function facetCounts(coupons: Coupon[]): Record<FacetGroup, FacetCount[]> {
-  const count = (facets: readonly (readonly [string, RegExp])[], of: (c: Coupon) => Set<string>) => {
+  const count = (facets: FacetPatterns, of: (c: Coupon) => Set<string>) => {
     const totals = new Map<string, number>()
     for (const coupon of coupons) of(coupon).forEach((name) => totals.set(name, (totals.get(name) ?? 0) + 1))
     return facets.map(([tag]) => ({ tag, count: totals.get(tag) ?? 0 })).filter(({ count }) => count > 0)

@@ -1,4 +1,4 @@
-import { CouponQuery } from '@/lib/coupons'
+import type { CouponQuery } from '@/lib/coupon-query'
 import type { Coupon } from '@/lib/supabase'
 import { CouponCard } from './CouponCard'
 

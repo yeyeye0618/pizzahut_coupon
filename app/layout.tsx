@@ -53,13 +53,13 @@ export default function RootLayout({
     <html
       lang="zh-Hant-TW"
       data-theme="dark"
-      className={`${mono.variable} h-full antialiased`}
+      className={mono.variable}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

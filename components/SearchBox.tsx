@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useTransition, type ChangeEvent, type FormEvent } from 'react'
-import { CouponQuery, couponHref, withQuery } from '@/lib/coupons'
+import { couponHref, withQuery, type CouponQuery } from '@/lib/coupon-query'
 import { getFavorites, useFavorites } from '@/lib/favorites'
 import { useListNavigation } from '@/lib/list-view'
+import { QueryFields } from './QueryFields'
+import { StarIcon } from './StarIcon'
 
 const DEBOUNCE_MS = 300
 
@@ -47,12 +49,14 @@ export function SearchBox({ query }: { query: CouponQuery }) {
     if (timer.current) clearTimeout(timer.current)
   }
 
-  const searchNow = (value: string) => {
+  const show = (patch: Partial<CouponQuery>) => {
     cancelPending()
     startTransition(async () => {
-      await list?.navigate(couponHref(withQuery(query, { q: value.trim() })))
+      await list?.navigate(couponHref(withQuery(query, patch)))
     })
   }
+
+  const searchNow = (value: string) => show({ q: value.trim() })
 
   const searchSoon = (value: string) => {
     cancelPending()
@@ -82,13 +86,10 @@ export function SearchBox({ query }: { query: CouponQuery }) {
   // Opening the view snapshots the saved codes into the URL, which is what the
   // list filters on. Search, tags and sort keep applying inside it.
   const toggleFavView = () => {
-    cancelPending()
     const fav = favView ? null : [...getFavorites()]
     // Focus left inside the form would open the suggestions over the results.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    startTransition(async () => {
-      await list?.navigate(couponHref(withQuery(query, { fav })))
-    })
+    show({ fav })
   }
 
   const pickTerm = (term: string) => {
@@ -102,9 +103,7 @@ export function SearchBox({ query }: { query: CouponQuery }) {
 
   return (
     <form className="search-form" action="/" method="get" role="search" onSubmit={handleSubmit}>
-      {query.tags.length > 0 && <input type="hidden" name="tags" value={query.tags.join(',')} />}
-      {query.sort !== 'price-asc' && <input type="hidden" name="sort" value={query.sort} />}
-      {favView && <input type="hidden" name="fav" value={query.fav?.join(",") ?? ""} />}
+      <QueryFields query={query} except="q" />
       <div className="search-field" data-tour="search">
         <svg
           className="search-icon"
@@ -152,9 +151,7 @@ export function SearchBox({ query }: { query: CouponQuery }) {
           title={favView ? '顯示全部優惠券' : '只看最愛'}
           onClick={toggleFavView}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
-          </svg>
+          <StarIcon />
           <span>最愛</span>
           {favorites !== null && favorites.length > 0 && (
             <span className="search-fav-count">{favorites.length}</span>

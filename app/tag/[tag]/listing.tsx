@@ -1,27 +1,25 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Breadcrumb } from '@/components/Breadcrumb'
 import { CouponGrid } from '@/components/CouponGrid'
-import { JsonLd } from '@/components/JsonLd'
+import { ListingJsonLd } from '@/components/JsonLd'
 import { Pagination } from '@/components/Pagination'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteNav } from '@/components/SiteNav'
+import { UpdatedAt } from '@/components/UpdatedAt'
+import { getCoupons } from '@/lib/coupon-data'
+import { DEFAULT_QUERY, couponHref } from '@/lib/coupon-query'
 import {
-  DEFAULT_QUERY,
-  PAGE_SIZE,
-  couponHref,
   couponsWithTag,
-  currentMonthLabel,
-  formatUpdateDate,
   landingTags,
-  latestUpdate,
   lowestPrice,
+  numberedPages,
   paginate,
   tagFromSlug,
   tagHref,
-  TAG_SLUGS,
 } from '@/lib/coupons'
-import { getCoupons } from '@/lib/coupon-data'
-import { normalizeFacets } from '@/lib/facets'
+import { currentMonthLabel, latestUpdate } from '@/lib/dates'
+import { TAG_SLUGS } from '@/lib/tag-slugs'
 
 /*
  * Shared by /tag/[tag] (page 1) and /tag/[tag]/[page] (pages 2+). They used to
@@ -37,13 +35,10 @@ import { normalizeFacets } from '@/lib/facets'
 export async function tagPageParams(which: 'first' | 'rest') {
   const coupons = await getCoupons()
   return landingTags(coupons).flatMap(({ tag, count }) => {
-    const pageCount = Math.ceil(count / PAGE_SIZE)
     const slug = TAG_SLUGS[tag]
-    if (which === 'first') return [{ tag: slug }]
-    return Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) => ({
-      tag: slug,
-      page: String(i + 2),
-    }))
+    return which === 'first'
+      ? [{ tag: slug }]
+      : numberedPages(count).map((page) => ({ tag: slug, page }))
   })
 }
 
@@ -94,11 +89,11 @@ export function tagMetadata(data: TagData | null): Metadata {
 
 export function TagListing({ data }: { data: TagData }) {
   const { tag, page, slice, lowest, updated, allTags } = data
-  const query = { ...DEFAULT_QUERY, tags: normalizeFacets([tag]) }
+  const query = { ...DEFAULT_QUERY, tags: [tag] }
 
   return (
     <main className="container">
-      <JsonLd
+      <ListingJsonLd
         coupons={slice.items}
         path={tagHref(tag, page)}
         name={`必勝客${tag}優惠券`}
@@ -107,11 +102,7 @@ export function TagListing({ data }: { data: TagData }) {
 
       <section className="hero">
         <div className="hero-top">
-          <nav className="breadcrumb" aria-label="麵包屑">
-            <Link href="/">必勝客折價券大全</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{tag}</span>
-          </nav>
+          <Breadcrumb current={tag} />
           <SiteNav />
         </div>
 
@@ -138,7 +129,7 @@ export function TagListing({ data }: { data: TagData }) {
 
         {updated && (
           <p className="status">
-            資料更新：<time dateTime={updated.toISOString()}>{formatUpdateDate(updated)}</time>
+            資料更新：<UpdatedAt date={updated} />
           </p>
         )}
       </section>

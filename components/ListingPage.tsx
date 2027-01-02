@@ -1,20 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CouponBrowser } from '@/components/CouponBrowser'
-import { JsonLd } from '@/components/JsonLd'
+import { ListingJsonLd } from '@/components/JsonLd'
 import { SiteFooter } from '@/components/SiteFooter'
 import { getCoupons } from '@/lib/coupon-data'
-import {
-  DEFAULT_QUERY,
-  FILTER_PARAMS,
-  couponHref,
-  currentMonthLabel,
-  landingTags,
-  latestUpdate,
-  paginate,
-  sortCoupons,
-} from '@/lib/coupons'
+import { DEFAULT_QUERY, couponHref } from '@/lib/coupon-query'
+import { landingTags, paginate, sortCoupons } from '@/lib/coupons'
+import { currentMonthLabel, latestUpdate } from '@/lib/dates'
 import { facetCounts } from '@/lib/facets'
+import { FILTER_PARAMS } from '@/lib/filter-params'
 import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site'
 
 /*
@@ -65,7 +59,7 @@ export async function ListingPage({ page }: { page: number }) {
   return (
     <main className="container">
       <script dangerouslySetInnerHTML={{ __html: FILTERED_LINK_SCRIPT }} />
-      <JsonLd
+      <ListingJsonLd
         coupons={slice.items}
         path={couponHref({ ...DEFAULT_QUERY, page })}
         dateModified={updated}

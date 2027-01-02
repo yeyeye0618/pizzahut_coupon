@@ -1,124 +1,63 @@
 /* ============================================================
    Themes.
-   Every colour is a token. Dark is the default and what a visitor
-   without a stored choice (or without JS) gets; <html data-theme>
-   is set before first paint by the inline script in layout.tsx.
-     data-theme="dark"   -> this block
-     data-theme="light"  -> light block
-     data-theme="system" -> light block only when the OS prefers light
+   Every colour is a token: light-dark(light, dark), picked by
+   color-scheme. Dark is the default and what a visitor without a
+   stored choice (or without JS) gets; <html data-theme> is set
+   before first paint by the inline script in layout.tsx, and
+   "system" follows the OS.
+   Light keeps the same layout and accents, darkened until text
+   clears WCAG AA on white.
    ============================================================ */
 :root {
     color-scheme: dark;
 
-    --bg: #0a0e14;
-    --bg-elev: #12171f;
-    --bg-elev-2: #171d27;
-    --line: #1e2733;
-    --line-strong: #2d3a4b;
+    --bg: light-dark(#f3f5f8, #0a0e14);
+    --bg-elev: light-dark(#ffffff, #12171f);
+    --bg-elev-2: light-dark(#fbfcfd, #171d27);
+    --line: light-dark(#dde3ea, #1e2733);
+    --line-strong: light-dark(#c3ccd7, #2d3a4b);
 
-    --text: #e6edf6;
-    --text-soft: #b6c2d1;
-    --text-dim: #8e9cb0;
+    --text: light-dark(#111a24, #e6edf6);
+    --text-soft: light-dark(#2e3a49, #b6c2d1);
+    --text-dim: light-dark(#4a5667, #8e9cb0);
 
     /* Pizza Hut red, lifted enough to stay legible on near-black. */
-    --accent: #ff4133;
-    --accent-2: #ff8a3d;
-    --accent-soft: rgba(255, 65, 51, 0.14);
-    --accent-glow: rgba(255, 65, 51, 0.28);
+    --accent: light-dark(#d42a1e, #ff4133);
+    --accent-2: light-dark(#c2410c, #ff8a3d);
+    --accent-soft: light-dark(rgba(212, 42, 30, 0.08), rgba(255, 65, 51, 0.14));
+    --accent-glow: light-dark(rgba(212, 42, 30, 0.16), rgba(255, 65, 51, 0.28));
 
-    --cyan: #35e3f0;
-    --cyan-soft: rgba(53, 227, 240, 0.12);
-    --cyan-line: rgba(53, 227, 240, 0.3);
+    --cyan: light-dark(#08656e, #35e3f0);
+    --cyan-soft: light-dark(rgba(11, 127, 138, 0.09), rgba(53, 227, 240, 0.12));
+    --cyan-line: light-dark(rgba(11, 127, 138, 0.32), rgba(53, 227, 240, 0.3));
     /* Text on a solid --cyan background (search keyword highlight). */
-    --on-cyan: #06121a;
-    --star: #ffc53d;
-    --star-soft: rgba(255, 197, 61, 0.12);
-    --star-line: rgba(255, 197, 61, 0.38);
+    --on-cyan: light-dark(#ffffff, #06121a);
+    --star: light-dark(#b45309, #ffc53d);
+    --star-soft: light-dark(rgba(180, 83, 9, 0.08), rgba(255, 197, 61, 0.12));
+    --star-line: light-dark(rgba(180, 83, 9, 0.32), rgba(255, 197, 61, 0.38));
 
-    --glow-a: rgba(255, 65, 51, 0.16);
-    --glow-b: rgba(53, 227, 240, 0.1);
-    --grid-line: rgba(120, 160, 200, 0.045);
-    --scroll-hover: #3d4e65;
-    --shadow-pop: 0 18px 36px -14px rgba(0, 0, 0, 0.75);
-    --panel: rgba(10, 14, 20, 0.6);
-    --accent-line: rgba(255, 65, 51, 0.38);
+    --glow-a: light-dark(rgba(212, 42, 30, 0.08), rgba(255, 65, 51, 0.16));
+    --glow-b: light-dark(rgba(11, 127, 138, 0.07), rgba(53, 227, 240, 0.1));
+    --grid-line: light-dark(rgba(40, 70, 110, 0.06), rgba(120, 160, 200, 0.045));
+    --scroll-hover: light-dark(#9aa7b6, #3d4e65);
+    /* One shadow per theme (the spread differs); the other is transparent. */
+    --shadow-pop:
+        0 18px 36px -14px light-dark(transparent, rgba(0, 0, 0, 0.75)),
+        0 18px 36px -16px light-dark(rgba(20, 35, 55, 0.28), transparent);
+    --panel: light-dark(rgba(243, 245, 248, 0.7), rgba(10, 14, 20, 0.6));
+    --accent-line: light-dark(rgba(212, 42, 30, 0.32), rgba(255, 65, 51, 0.38));
 
     --radius: 14px;
     --radius-sm: 10px;
     --mono: var(--font-mono), "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 
-/* Light: same layout and accents, darkened until text clears WCAG AA on white. */
 :root[data-theme="light"] {
     color-scheme: light;
-
-    --bg: #f3f5f8;
-    --bg-elev: #ffffff;
-    --bg-elev-2: #fbfcfd;
-    --line: #dde3ea;
-    --line-strong: #c3ccd7;
-
-    --text: #111a24;
-    --text-soft: #2e3a49;
-    --text-dim: #4a5667;
-
-    --accent: #d42a1e;
-    --accent-2: #c2410c;
-    --accent-soft: rgba(212, 42, 30, 0.08);
-    --accent-glow: rgba(212, 42, 30, 0.16);
-
-    --cyan: #08656e;
-    --cyan-soft: rgba(11, 127, 138, 0.09);
-    --cyan-line: rgba(11, 127, 138, 0.32);
-    --on-cyan: #ffffff;
-    --star: #b45309;
-    --star-soft: rgba(180, 83, 9, 0.08);
-    --star-line: rgba(180, 83, 9, 0.32);
-
-    --glow-a: rgba(212, 42, 30, 0.08);
-    --glow-b: rgba(11, 127, 138, 0.07);
-    --grid-line: rgba(40, 70, 110, 0.06);
-    --scroll-hover: #9aa7b6;
-    --shadow-pop: 0 18px 36px -16px rgba(20, 35, 55, 0.28);
-    --panel: rgba(243, 245, 248, 0.7);
-    --accent-line: rgba(212, 42, 30, 0.32);
 }
 
-@media (prefers-color-scheme: light) {
-    :root[data-theme="system"] {
-        color-scheme: light;
-
-        --bg: #f3f5f8;
-        --bg-elev: #ffffff;
-        --bg-elev-2: #fbfcfd;
-        --line: #dde3ea;
-        --line-strong: #c3ccd7;
-
-        --text: #111a24;
-        --text-soft: #2e3a49;
-        --text-dim: #4a5667;
-
-        --accent: #d42a1e;
-        --accent-2: #c2410c;
-        --accent-soft: rgba(212, 42, 30, 0.08);
-        --accent-glow: rgba(212, 42, 30, 0.16);
-
-        --cyan: #08656e;
-        --cyan-soft: rgba(11, 127, 138, 0.09);
-        --cyan-line: rgba(11, 127, 138, 0.32);
-        --on-cyan: #ffffff;
-        --star: #b45309;
-        --star-soft: rgba(180, 83, 9, 0.08);
-        --star-line: rgba(180, 83, 9, 0.32);
-
-        --glow-a: rgba(212, 42, 30, 0.08);
-        --glow-b: rgba(11, 127, 138, 0.07);
-        --grid-line: rgba(40, 70, 110, 0.06);
-        --scroll-hover: #9aa7b6;
-        --shadow-pop: 0 18px 36px -16px rgba(20, 35, 55, 0.28);
-        --panel: rgba(243, 245, 248, 0.7);
-        --accent-line: rgba(212, 42, 30, 0.32);
-    }
+:root[data-theme="system"] {
+    color-scheme: light dark;
 }
 
 * {
@@ -316,10 +255,24 @@ body::before {
 
 /* ---------- guided tour ---------- */
 
+/* A modal <dialog> covering the page; what is seen of it is its children. */
 .tour-layer {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    overflow: visible;
+    background: transparent;
+}
+
+.tour-layer::backdrop {
+    background: transparent;
 }
 
 .tour-spotlight {
@@ -952,15 +905,9 @@ h1 {
 
 .card-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-}
-
-.card-code {
-    display: flex;
-    align-items: center;
-    gap: 4px;
 }
 
 /* Star toggle beside the code. Outline when off, filled amber when saved. */
@@ -1014,20 +961,6 @@ h1 {
         width: 42px;
         height: 42px;
     }
-}
-
-.tag {
-    display: inline-flex;
-    align-items: center;
-    background: var(--cyan-soft);
-    border: 1px solid var(--cyan-line);
-    color: var(--cyan);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
 }
 
 .code {
@@ -1150,10 +1083,6 @@ h1 {
 }
 
 /* ---------- structured card: title, items, price row ---------- */
-
-.card-head {
-    align-items: flex-start;
-}
 
 .card-title {
     display: flex;
@@ -1755,9 +1684,8 @@ a.tags-item:hover {
 
 /* ---------- navigation feedback ---------- */
 
-/* "/" is a dynamic route, so a filter click is a server round trip. These two
-   rules are what stand between the user and a second of apparently nothing
-   happening. */
+/* The first filter click may have to wait for /coupons.json, and a tag page
+   number for its page. These two rules say the click landed. */
 .nav-progress {
     position: fixed;
     top: 0;

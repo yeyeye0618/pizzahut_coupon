@@ -1,5 +1,4 @@
-import Link from 'next/link'
-import { SITE_NAME } from '@/lib/site'
+import { NotFoundPage } from '@/components/NotFoundPage'
 
 /**
  * An unknown tag, or a page number past the end (a tag's page count shrinks
@@ -8,23 +7,8 @@ import { SITE_NAME } from '@/lib/site'
  */
 export default function TagNotFound() {
   return (
-    <main className="container">
-      <section className="hero">
-        <div className="hero-top">
-          <nav className="breadcrumb" aria-label="麵包屑">
-            <Link href="/">{SITE_NAME}</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">找不到頁面</span>
-          </nav>
-        </div>
-        <h1>找不到這個分類頁</h1>
-        <p className="subtitle">
-          這個分類或頁碼目前沒有優惠，通常是優惠到期後數量變少、頁數跟著減少。
-        </p>
-        <p className="guide-cta">
-          <Link href="/">看目前可用的優惠 →</Link>
-        </p>
-      </section>
-    </main>
+    <NotFoundPage title="找不到這個分類頁">
+      這個分類或頁碼目前沒有優惠，通常是優惠到期後數量變少、頁數跟著減少。
+    </NotFoundPage>
   )
 }

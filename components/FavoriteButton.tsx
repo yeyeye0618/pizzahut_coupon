@@ -1,6 +1,7 @@
 'use client'
 
 import { toggleFavorite, useFavorites } from '@/lib/favorites'
+import { StarIcon } from './StarIcon'
 
 /**
  * Star toggle on a coupon card.
@@ -23,9 +24,7 @@ export function FavoriteButton({ code }: { code: string }) {
       title={active ? '移出最愛' : '加入最愛'}
       onClick={() => toggleFavorite(code)}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
-      </svg>
+      <StarIcon />
     </button>
   )
 }

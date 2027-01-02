@@ -1,7 +1,7 @@
 'use client'
 
 import { useOptimistic } from 'react'
-import { CouponQuery, couponHref, toggleTag } from '@/lib/coupons'
+import { couponHref, toggleTag, type CouponQuery } from '@/lib/coupon-query'
 import type { FacetCount, FacetGroup } from '@/lib/facets'
 import { NavLink } from './NavLink'
 import { SortSelect } from './SortSelect'
@@ -45,7 +45,8 @@ export function TagFilters({ query, facets }: TagFiltersProps) {
                       key={tag}
                       href={couponHref(next)}
                       className={`filter-tag${active ? ' active' : ''}`}
-                      aria-pressed={active}
+                      // It is a link, so "current" rather than "pressed".
+                      aria-current={active || undefined}
                       rel="nofollow"
                       onNavigate={() => setOptimistic(next)}
                     >

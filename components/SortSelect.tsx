@@ -1,8 +1,9 @@
 'use client'
 
 import { useTransition } from 'react'
-import { CouponQuery, SortMode, couponHref, withQuery } from '@/lib/coupons'
+import { couponHref, withQuery, type CouponQuery, type SortMode } from '@/lib/coupon-query'
 import { useListNavigation } from '@/lib/list-view'
+import { QueryFields } from './QueryFields'
 
 export function SortSelect({ query }: { query: CouponQuery }) {
   const list = useListNavigation()
@@ -10,8 +11,7 @@ export function SortSelect({ query }: { query: CouponQuery }) {
 
   return (
     <form className="sort-control" action="/" method="get" data-tour="sort">
-      {query.q && <input type="hidden" name="q" value={query.q} />}
-      {query.tags.length > 0 && <input type="hidden" name="tags" value={query.tags.join(',')} />}
+      <QueryFields query={query} except="sort" />
       <label htmlFor="sort-select">排序</label>
       <select
         id="sort-select"

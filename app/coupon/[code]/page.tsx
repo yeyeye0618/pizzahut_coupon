@@ -1,25 +1,22 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Breadcrumb } from '@/components/Breadcrumb'
 import { CouponGrid } from '@/components/CouponGrid'
-import { Description, ItemList } from '@/components/CouponCard'
+import { Description, ItemList } from '@/components/CouponText'
 import { FavoriteButton } from '@/components/FavoriteButton'
+import { JsonLd, couponOffer } from '@/components/JsonLd'
+import { PriceRow } from '@/components/PriceRow'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteNav } from '@/components/SiteNav'
-import { formatOrderLink } from '@/lib/coupon-utils'
-import { couponFacets } from '@/lib/facets'
-import {
-  DEFAULT_QUERY,
-  couponPath,
-  discountOf,
-  findCoupon,
-  formatUpdateDate,
-  landingTags,
-  latestUpdate,
-  relatedCoupons,
-  tagHref,
-} from '@/lib/coupons'
+import { UpdatedAt } from '@/components/UpdatedAt'
 import { getCoupons } from '@/lib/coupon-data'
+import { DEFAULT_QUERY } from '@/lib/coupon-query'
+import { COUPON_CODE, couponItems, formatOrderLink } from '@/lib/coupon-utils'
+import { couponPath, findCoupon, landingTags, tagHref } from '@/lib/coupons'
+import { latestUpdate } from '@/lib/dates'
+import { couponFacets } from '@/lib/facets'
+import { relatedCoupons } from '@/lib/related'
 import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
 
 // Every live coupon is prerendered at deploy and refreshed with the data
@@ -32,8 +29,6 @@ export const dynamicParams = true
 type Params = { code: string }
 type PageProps = { params: Promise<Params> }
 
-const CODE = /^[A-Za-z0-9_-]{1,32}$/
-
 export async function generateStaticParams(): Promise<Params[]> {
   const coupons = await getCoupons()
   return coupons.map((coupon) => ({ code: coupon.coupon_num }))
@@ -41,7 +36,7 @@ export async function generateStaticParams(): Promise<Params[]> {
 
 async function load(params: Promise<Params>) {
   const { code } = await params
-  if (!CODE.test(code)) return null
+  if (!COUPON_CODE.test(code)) return null
   const coupons = await getCoupons()
   const coupon = findCoupon(coupons, code)
   if (!coupon) return null
@@ -60,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { coupon } = data
   const title = pageTitle(coupon.coupon_num, coupon.name, coupon.price)
-  const items = coupon.items?.filter(Boolean) ?? []
+  const items = couponItems(coupon)
   const contents = items.length ? items.join('、') : (coupon.description ?? '').slice(0, 80)
   const description = `${coupon.name ? `${coupon.name}：` : ''}${contents}${
     coupon.price != null ? `，優惠價 $${coupon.price}` : ''
@@ -85,11 +80,8 @@ export default async function CouponPage({ params }: PageProps) {
   const landing = landingTags(coupons)
   const landingSet = new Set(landing.map(({ tag }) => tag))
   const primaryTag = tags.find((tag) => landingSet.has(tag))
-  const items = coupon.items?.filter(Boolean) ?? []
+  const items = couponItems(coupon)
   const description = (coupon.description ?? '').trim()
-  const discount = discountOf(coupon)
-  const showValue =
-    coupon.original_price != null && coupon.price != null && coupon.original_price > coupon.price
   const related = relatedCoupons(coupons, coupon)
   const updated = latestUpdate(coupons)
   const path = couponPath(code)
@@ -98,13 +90,8 @@ export default async function CouponPage({ params }: PageProps) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Offer',
         '@id': `${absoluteUrl(path)}#offer`,
-        name: coupon.name ? `${coupon.name}（必勝客優惠代碼 ${code}）` : `必勝客優惠代碼 ${code}`,
-        description: description || undefined,
-        url: formatOrderLink(code),
-        ...(coupon.price != null && { price: coupon.price, priceCurrency: 'TWD' }),
-        seller: { '@type': 'Organization', name: 'Pizza Hut 必勝客' },
+        ...couponOffer(coupon),
       },
       {
         '@type': 'BreadcrumbList',
@@ -121,24 +108,14 @@ export default async function CouponPage({ params }: PageProps) {
 
   return (
     <main className="container">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-      />
+      <JsonLd data={jsonLd} />
 
       <section className="hero coupon-hero">
         <div className="hero-top">
-          <nav className="breadcrumb" aria-label="麵包屑">
-            <Link href="/">{SITE_NAME}</Link>
-            {primaryTag && (
-              <>
-                <span aria-hidden="true">/</span>
-                <Link href={tagHref(primaryTag)}>{primaryTag}</Link>
-              </>
-            )}
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{code}</span>
-          </nav>
+          <Breadcrumb
+            current={code}
+            parent={primaryTag ? { name: primaryTag, href: tagHref(primaryTag) } : undefined}
+          />
           <SiteNav />
         </div>
 
@@ -152,7 +129,7 @@ export default async function CouponPage({ params }: PageProps) {
         </div>
 
         {tags.length > 0 && (
-          <div className="tags-list coupon-page-tags" aria-label="優惠標籤">
+          <div className="tags-list coupon-page-tags" role="group" aria-label="優惠標籤">
             {tags.map((tag) =>
               landingSet.has(tag) ? (
                 <Link key={tag} className="tags-item" href={tagHref(tag)}>
@@ -167,19 +144,7 @@ export default async function CouponPage({ params }: PageProps) {
           </div>
         )}
 
-        <div className="price-row coupon-page-price">
-          {coupon.price != null ? (
-            <span className="price-now">${coupon.price}</span>
-          ) : (
-            <span className="price-unknown">價格依官網</span>
-          )}
-          {showValue && (
-            <span className="price-value">
-              最高價值 <s>${coupon.original_price}</s>
-            </span>
-          )}
-          {discount != null && <span className="discount-badge">{discount} 折</span>}
-        </div>
+        <PriceRow coupon={coupon} className="coupon-page-price" />
 
         <h2 className="coupon-section-title">套餐內容</h2>
         {items.length > 0 ? (
@@ -210,7 +175,7 @@ export default async function CouponPage({ params }: PageProps) {
 
         {updated && (
           <p className="status">
-            資料更新：<time dateTime={updated.toISOString()}>{formatUpdateDate(updated)}</time>
+            資料更新：<UpdatedAt date={updated} />
           </p>
         )}
       </section>

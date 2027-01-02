@@ -3,16 +3,13 @@
 import { notFound } from 'next/navigation'
 import { useEffect, useMemo, useRef } from 'react'
 import {
-  CouponPage,
   DEFAULT_QUERY,
   couponHref,
-  filterCoupons,
   isFilteredView,
-  paginate,
   parseCouponSearch,
-  sortCoupons,
   withQuery,
-} from '@/lib/coupons'
+} from '@/lib/coupon-query'
+import { filterCoupons, paginate, sortCoupons, type CouponPage } from '@/lib/coupons'
 import type { FacetCount, FacetGroup } from '@/lib/facets'
 import {
   ListNavigationContext,

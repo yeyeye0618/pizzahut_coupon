@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { getCoupons } from '@/lib/coupon-data'
-import { SITE_NAME } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 // Link-preview image for LINE / Facebook / Threads / Discord. Generated at
 // build and refreshed with the coupon data, so the count stays current.
@@ -9,8 +9,8 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const revalidate = 86400
 
-const SUBTITLE = '依口味、尺寸、配餐篩選，一鍵跳轉訂餐'
-const DOMAIN = 'pizzahutcoupon.vercel.app'
+const SUBTITLE = '依比薩尺寸、套餐內容篩選，一鍵跳轉訂餐'
+const DOMAIN = new URL(SITE_URL).host
 
 /**
  * Only the glyphs this image uses, as TrueType from Google Fonts (~10 KB),
